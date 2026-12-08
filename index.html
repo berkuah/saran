@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Kirim kritik, saran, atau request pembuatan aplikasi web sederhana ke Berkuah.">
+  <title>Saran & Request App — Berkuah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#fafafa] text-[#18181b] min-h-screen flex flex-col justify-between p-6 antialiased">
+
+  <script>
+    // Ganti dengan URL Web App (/exec) dari Google Spreadsheet khusus Feedback Anda
+    const API_URL = "PASTE_URL_WEB_APP_SPREADSHEET_SARAN_DI_SINI";
+  </script>
+
+  <main class="max-w-[640px] w-full mx-auto my-auto">
+    <!-- Navigasi Kembali Minimalis -->
+    <header class="mb-8">
+      <a href="/" class="inline-flex items-center gap-1.5 text-sm text-[#71717a] hover:text-[#18181b] mb-4 transition-colors">
+        ← Kembali ke Berkuah
+      </a>
+      <h1 class="text-2xl font-bold tracking-tight">Saran & Request App</h1>
+      <p class="text-[#71717a] text-sm mt-1">
+        Punya ide aplikasi sederhana yang dibutuhkan sehari-hari, atau masukan untuk Nota Digital? Tulis di bawah.
+      </p>
+    </header>
+
+    <!-- Kartu Form (Senada dengan Root Page) -->
+    <div class="bg-white border border-[#e4e4e7] rounded-[14px] p-6 sm:p-7 shadow-2xs">
+      <form id="feedbackForm" onsubmit="kirimFeedback(event)" class="space-y-4">
+        <!-- Honeypot anti-bot (tersembunyi dari manusia) -->
+        <div class="hidden" aria-hidden="true">
+          <label for="websiteHoneypot">Website</label>
+          <input type="text" id="websiteHoneypot" name="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-[#71717a] mb-2">Jenis Masukan</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btnKatRequest" onclick="pilihKategori('Request App Baru')"
+                    class="py-2.5 px-3 rounded-lg border border-[#0f172a] bg-[#0f172a] text-white text-xs sm:text-sm font-medium transition-all">
+              💡 Request App Baru
+            </button>
+            <button type="button" id="btnKatSaran" onclick="pilihKategori('Kritik & Saran')"
+                    class="py-2.5 px-3 rounded-lg border border-[#e4e4e7] bg-[#fafafa] text-[#71717a] hover:text-[#18181b] text-xs sm:text-sm font-medium transition-all">
+              💬 Kritik & Saran
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="pesanInput" class="block text-xs font-semibold uppercase tracking-wider text-[#71717a] mb-2">
+            Ceritakan Ide atau Masukan Anda
+          </label>
+          <textarea id="pesanInput" rows="4" required minlength="5" maxlength="1000"
+                    placeholder="Contoh: Tolong bikinin aplikasi kalkulator patungan makan atau pencatat utang piutang sederhana..."
+                    class="w-full px-3.5 py-2.5 rounded-lg border border-[#e4e4e7] text-sm focus:outline-none focus:border-[#0f172a] transition-colors"></textarea>
+        </div>
+
+        <div>
+          <label for="kontakInput" class="block text-xs font-semibold uppercase tracking-wider text-[#71717a] mb-2">
+            Kontak WA / Email <span class="font-normal normal-case text-[#a1a1aa]">(opsional, jika ingin dikabari saat app jadi)</span>
+          </label>
+          <input type="text" id="kontakInput" maxlength="100" placeholder="contoh: 0812xxxx atau @username"
+                 class="w-full px-3.5 py-2.5 rounded-lg border border-[#e4e4e7] text-sm focus:outline-none focus:border-[#0f172a] transition-colors">
+        </div>
+
+        <div id="statusBox" class="hidden text-xs font-medium p-3 rounded-lg"></div>
+
+        <button type="submit" id="btnSubmit"
+                class="w-full py-3 px-5 bg-[#0f172a] hover:bg-[#334155] text-white font-medium text-sm rounded-lg transition-colors">
+          Kirim Masukan
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="max-w-[640px] w-full mx-auto mt-12 pt-5 border-t border-[#e4e4e7] flex justify-between items-center text-xs text-[#71717a]">
+    <span>© 2026 Berkuah</span>
+    <a href="/nota" class="hover:text-[#18181b] hover:underline">Buka Nota Digital</a>
+  </footer>
+
+  <script>
+    let selectedKategori = 'Request App Baru';
+
+    function pilihKategori(kat) {
+      selectedKategori = kat;
+      const btnReq = document.getElementById('btnKatRequest');
+      const btnSar = document.getElementById('btnKatSaran');
+
+      if (kat === 'Request App Baru') {
+        btnReq.className = 'py-2.5 px-3 rounded-lg border border-[#0f172a] bg-[#0f172a] text-white text-xs sm:text-sm font-medium transition-all';
+        btnSar.className = 'py-2.5 px-3 rounded-lg border border-[#e4e4e7] bg-[#fafafa] text-[#71717a] hover:text-[#18181b] text-xs sm:text-sm font-medium transition-all';
+      } else {
+        btnSar.className = 'py-2.5 px-3 rounded-lg border border-[#0f172a] bg-[#0f172a] text-white text-xs sm:text-sm font-medium transition-all';
+        btnReq.className = 'py-2.5 px-3 rounded-lg border border-[#e4e4e7] bg-[#fafafa] text-[#71717a] hover:text-[#18181b] text-xs sm:text-sm font-medium transition-all';
+      }
+    }
+
+    async function kirimFeedback(e) {
+      e.preventDefault();
+      const pesan = document.getElementById('pesanInput').value.trim();
+      const kontak = document.getElementById('kontakInput').value.trim();
+      const website = document.getElementById('websiteHoneypot').value;
+      const btn = document.getElementById('btnSubmit');
+      const statusBox = document.getElementById('statusBox');
+
+      // Cek Cooldown 60 detik di browser agar tidak spam klik
+      const lastSent = Number(localStorage.getItem('berkuah_fb_last') || 0);
+      const sisaDetik = Math.ceil((60000 - (Date.now() - lastSent)) / 1000);
+      if (sisaDetik > 0) {
+        statusBox.classList.remove('hidden');
+        statusBox.className = 'text-xs font-medium p-3 rounded-lg bg-amber-50 text-amber-800 border border-amber-200';
+        statusBox.textContent = `⏳ Tunggu ${sisaDetik} detik sebelum mengirim masukan berikutnya.`;
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+      statusBox.classList.add('hidden');
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveFeedback',
+            kategori: selectedKategori,
+            pesan: pesan,
+            kontak: kontak,
+            website: website
+          })
+        });
+        const data = await res.json();
+
+        statusBox.classList.remove('hidden');
+        if (data && data.success) {
+          localStorage.setItem('berkuah_fb_last', String(Date.now()));
+          statusBox.className = 'text-xs font-medium p-3 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200';
+          statusBox.textContent = '✅ ' + data.message;
+          document.getElementById('feedbackForm').reset();
+        } else {
+          statusBox.className = 'text-xs font-medium p-3 rounded-lg bg-rose-50 text-rose-700 border border-rose-200';
+          statusBox.textContent = '❌ ' + ((data && data.message) || 'Gagal mengirim masukan.');
+        }
+      } catch (err) {
+        statusBox.classList.remove('hidden');
+        statusBox.className = 'text-xs font-medium p-3 rounded-lg bg-rose-50 text-rose-700 border border-rose-200';
+        statusBox.textContent = '❌ Gagal terhubung ke server.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Kirim Masukan';
+      }
+    }
+  </script>
+</body>
+</html>
